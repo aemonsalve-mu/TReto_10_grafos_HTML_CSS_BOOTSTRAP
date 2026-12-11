@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProtoPRED® - ProtoQSAR | Simulacro de Integración PreTLR2</title>
+  <style>
+    /* PALETA CORPORATIVA ESTILO PROTOQSAR / PROTOPRED */
+    :root {
+      --proto-navy: #0f2942;
+      --proto-blue: #1d6fa5;
+      --proto-teal: #00a896;
+      --proto-bg: #f4f7fa;
+      --proto-text: #2c3e50;
+      --proto-muted: #64748b;
+      --highlight-accent: #e11d48;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--proto-bg);
+      color: var(--proto-text);
+      line-height: 1.5;
+    }
+
+    /* BARRA DE NAVEGACIÓN SUPERIOR (NAVBAR) */
+    header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 15px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--proto-navy), var(--proto-blue));
+      color: white;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      font-size: 18px;
+    }
+
+    .logo-sub {
+      font-size: 12px;
+      color: var(--proto-muted);
+      font-weight: 600;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--proto-text);
+      margin-left: 22px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-login {
+      background-color: var(--proto-blue);
+      color: white !important;
+      padding: 8px 16px;
+      border-radius: 5px;
+    }
+
+    /* BANNER HERO */
+    .hero {
+      background: linear-gradient(120deg, var(--proto-navy) 0%, #1b4965 100%);
+      color: white;
+      padding: 50px 5%;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 750px;
+      margin: 0 auto;
+      color: #cbd5e1;
+      font-size: 16px;
+    }
+
+    /* CONTENEDOR DE MÓDULOS (GRID DE TARJETAS) */
+    .contenedor-principal {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .titulo-seccion {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .grid-modulos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 24px;
+    }
+
+    /* ESTILO BASE DE CADA TARJETA DE PROTOPRED */
+    .card-modulo {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-modulo:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(15, 41, 66, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tag-categoria {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--proto-blue);
+      background: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .card-modulo h3 {
+      font-size: 20px;
+      color: var(--proto-navy);
+      margin-bottom: 10px;
+    }
+
+    .card-modulo p {
+      font-size: 14px;
+      color: var(--proto-muted);
+      margin-bottom: 20px;
+    }
+
+    .btn-acceder {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background-color: #f1f5f9;
+      color: var(--proto-navy);
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      transition: all 0.2s;
+    }
+
+    .btn-acceder:hover {
+      background-color: var(--proto-blue);
+      color: white;
+      border-color: var(--proto-blue);
+    }
+
+    /* =========================================================
+       ESTILO DESTACADO PARA LA NUEVA TARJETA INYECTADA: PreTLR2
+       ========================================================= */
+    .card-nueva {
+      border: 2px solid var(--proto-teal);
+      position: relative;
+      background: linear-gradient(to bottom right, #ffffff, #f0fdfa);
+    }
+
+    .badge-nuevo {
+      background-color: var(--highlight-accent);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-nuevo {
+      background-color: var(--proto-teal);
+      color: white;
+      border-color: var(--proto-teal);
+    }
+
+    .btn-nuevo:hover {
+      background-color: #008778;
+      border-color: #008778;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: var(--proto-muted);
+      font-size: 13px;
+      margin-top: 50px;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA SIMULADA -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-badge">ProtoPRED®</div>
+      <span class="logo-sub">by ProtoQSAR · Computational Platform</span>
+    </div>
+    <nav>
+      <a href="#">Modules</a>
+      <a href="#">QMRF / QPRF</a>
+      <a href="#">API & Docker</a>
+      <a href="#" class="btn-login">User Workspace</a>
+    </nav>
+  </header>
+
+  <!-- SECCIÓN PRINCIPAL -->
+  <section class="hero">
+    <h1>QSAR & Graph-Based Predictive Modules</h1>
+    <p>Plataforma integrada para la predicción de propiedades fisicoquímicas, toxicológicas, ecotoxicológicas y actividad sobre receptores biológicos.</p>
+  </section>
+
+  <!-- CUADRÍCULA DE TARJETAS DE MODELOS -->
+  <main class="contenedor-principal">
+    <div class="titulo-seccion">
+      <h2>Módulos Disponibles en la Plataforma</h2>
+      <span style="font-size: 13px; color: #00a896; font-weight: bold;">● 1 Nuevo módulo integrado (PreTLR2)</span>
+    </div>
+
+    <div class="grid-modulos">
+
+      <!-- =============================================================== -->
+      <!-- TARJETA NUEVA INYECTADA: NUESTRO MODELO DE GRAFOS "PreTLR2"     -->
+      <!-- =============================================================== -->
+      <article class="card-modulo card-nueva">
+        <div>
+          <div class="card-header">
+            <span class="tag-categoria" style="background:#ccfbf1; color:#0f766e;">Immunotoxicity · GNN</span>
+            <span class="badge-nuevo">NEW MODULE</span>
+          </div>
+          <h3>PreTLR2 (Graph Predictor)</h3>
+          <p>
+            Modelo basado en Redes Neuronales de Grafos (GNN) para predecir la modulación (agonismo/antagonismo) del receptor <strong>Toll-Like Receptor 2 (TLR2)</strong> y visualizar la evolución de subestructuras activas.
+          </p>
+        </div>
+        <!-- ENLACE AL MÓDULO INTERACTIVO -->
+        <a href="pretlr2_modulo.html" class="btn-acceder btn-nuevo">
+          Abrir Módulo PreTLR2 &rarr;
+        </a>
+      </article>
+
+      <!-- TARJETAS EXISTENTES DE REFERENCIA EN PROTOPRED -->
+      <article class="card-modulo">
+        <div>
+          <div class="card-header">
+            <span class="tag-categoria">Human Toxicity</span>
+          </div>
+          <h3>ProtoTOX</h3>
+          <p>Predicción de endpoints de toxicidad humana aguda y crónica, mutagenicidad (Ames), sensibilización dérmica y hepatotoxicidad.</p>
+        </div>
+        <a href="#" class="btn-acceder" onclick="alert('Módulo estándar de ProtoPRED. Haz clic en PreTLR2 para ver vuestro modelo.'); return false;">Explorar ProtoTOX</a>
+      </article>
+
+      <article class="card-modulo">
+        <div>
+          <div class="card-header">
+            <span class="tag-categoria">Endocrine Disruptors</span>
+          </div>
+          <h3>ProtoED</h3>
+          <p>Evaluación de actividad agonista y antagonista sobre receptores hormonales (AR, ERα, ERβ, GR, TRα, TRβ) siguiendo guías OCDE.</p>
+        </div>
+        <a href="#" class="btn-acceder" onclick="alert('Módulo estándar de ProtoPRED. Haz clic en PreTLR2 para ver vuestro modelo.'); return false;">Explorar ProtoED</a>
+      </article>
+
+      <article class="card-modulo">
+        <div>
+          <div class="card-header">
+            <span class="tag-categoria">Pharmacokinetics</span>
+          </div>
+          <h3>ProtoADME</h3>
+          <p>Predicción de absorción intestinal, permeabilidad Caco-2, barrera hematoencefálica (BBB) e inhibición de citocromos CYP450.</p>
+        </div>
+        <a href="#" class="btn-acceder" onclick="alert('Módulo estándar de ProtoPRED. Haz clic en PreTLR2 para ver vuestro modelo.'); return false;">Explorar ProtoADME</a>
+      </article>
+
+      <article class="card-modulo">
+        <div>
+          <div class="card-header">
+            <span class="tag-categoria">Physico-Chemical</span>
+          </div>
+          <h3>ProtoPHYSCHEM</h3>
+          <p>Cálculo de propiedades fisicoquímicas fundamentales: solubilidad en agua, LogP, presión de vapor y punto de ebullición.</p>
+        </div>
+        <a href="#" class="btn-acceder" onclick="alert('Módulo estándar de ProtoPRED. Haz clic en PreTLR2 para ver vuestro modelo.'); return false;">Explorar ProtoPHYSCHEM</a>
+      </article>
+
+      <article class="card-modulo">
+        <div>
+          <div class="card-header">
+            <span class="tag-categoria">Ecotoxicology</span>
+          </div>
+          <h3>ProtoECO</h3>
+          <p>Evaluación de riesgo ambiental, toxicidad aguda en peces, Daphnia magna, algas y biodegradabilidad según normativa REACH.</p>
+        </div>
+        <a href="#" class="btn-acceder" onclick="alert('Módulo estándar de ProtoPRED. Haz clic en PreTLR2 para ver vuestro modelo.'); return false;">Explorar ProtoECO</a>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    Simulacro académico de integración modular para <strong>ProtoPRED® (ProtoQSAR)</strong> · Arquitectura HTML5 + CSS Grid + D3.js
+  </footer>
+
+</body>
+</html>

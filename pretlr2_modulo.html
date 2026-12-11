@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>PreTLR2 - Módulo de Predicción de Grafos | ProtoPRED®</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --proto-navy: #0f2942;
+      --proto-blue: #1d6fa5;
+      --proto-teal: #00a896;
+      --proto-bg: #f4f7fa;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--proto-bg);
+      margin: 0;
+      color: #1e293b;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 15px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-volver {
+      text-decoration: none;
+      color: var(--proto-blue);
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--proto-blue);
+      padding: 6px 14px;
+      border-radius: 5px;
+    }
+
+    .workspace {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .resultado-box {
+      background: #f0fdfa;
+      border-left: 4px solid var(--proto-teal);
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 4px;
+    }
+
+    svg {
+      width: 100%;
+      height: 460px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+
+    .enlace-real { stroke: #64748b; stroke-width: 2.5px; }
+    .enlace-pred { stroke: #e11d48; stroke-width: 3px; stroke-dasharray: 6,4; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <strong style="color: var(--proto-navy); font-size: 18px;">ProtoPRED®</strong>
+      <span style="color: #64748b;"> / Módulos / </span>
+      <strong style="color: var(--proto-teal);">PreTLR2 (Graph Neural Network)</strong>
+    </div>
+    <a href="protopred_home.html" class="btn-volver">&larr; Volver a Módulos ProtoPRED</a>
+  </header>
+
+  <div class="workspace">
+    <!-- PANEL IZQUIERDO: PARÁMETROS Y RESULTADO QSAR -->
+    <aside class="panel">
+      <h3 style="margin-top:0; color: var(--proto-navy);">Entrada Molecular</h3>
+      <label style="font-size:13px; font-weight:bold;">Ligando candidato (SMILES):</label>
+      <input type="text" value="CC(=O)NC1C(O)OC(CO)C(O)C1O" readonly
+             style="width:100%; padding:8px; margin-top:5px; border:1px solid #cbd5e1; border-radius:4px; font-family:monospace; background:#f8fafc;">
+
+      <div style="margin-top:20px;">
+        <label style="font-size:13px; font-weight:bold;">Evolución del Grafo (Capas GNN):</label>
+        <input type="range" id="slider-paso" min="1" max="3" value="3" style="width:100%; margin-top:8px;">
+        <div id="label-paso" style="font-size:12px; color:#1d6fa5; font-weight:bold;">Fase 3: Interacción Predicha TLR2</div>
+      </div>
+
+      <div class="resultado-box">
+        <div style="font-size:12px; text-transform:uppercase; color:#0f766e; font-weight:bold;">Predicción PreTLR2</div>
+        <div style="font-size:18px; font-weight:bold; color:#0f2942; margin:4px 0;">Agonista Activo (Prob: 0.91)</div>
+        <div style="font-size:12px; color:#475569;">Dominio de Aplicabilidad (AD): <strong>Dentro (Óptimo)</strong></div>
+      </div>
+    </aside>
+
+    <!-- PANEL DERECHO: VISUALIZACIÓN D3.JS DEL GRAFO -->
+    <main class="panel">
+      <h3 style="margin-top:0; color: var(--proto-navy);">Explicabilidad Visual del Grafo Molecular (XAI)</h3>
+      <p style="font-size:13px; color:#64748b; margin-bottom:12px;">
+        Arrastra los nodos para explorar la topología. Las líneas rojas discontinuas indican las interacciones farmacofóricas predichas por el modelo Python.
+      </p>
+      <svg id="visor-tlr2"></svg>
+    </main>
+  </div>
+
+  <script>
+    // Datos simulados del modelo PreTLR2 (en producción vienen de la API Python)
+    const datosTLR2 = {
+      nodes: [
+        { id: "C1", grupo: "C", paso: 1 },
+        { id: "C2", grupo: "C", paso: 1 },
+        { id: "N1", grupo: "N", paso: 1 },
+        { id: "O1", grupo: "O", paso: 2 },
+        { id: "S1", grupo: "S", paso: 2 },
+        { id: "Site_TLR2", grupo: "Receptor", paso: 3 }
+      ],
+      links: [
+        { source: "C1", target: "C2", tipo: "real", paso: 1 },
+        { source: "C2", target: "N1", tipo: "real", paso: 1 },
+        { source: "N1", target: "O1", tipo: "real", paso: 2 },
+        { source: "C1", target: "S1", tipo: "real", paso: 2 },
+        { source: "O1", target: "Site_TLR2", tipo: "pred", paso: 3 },
+        { source: "S1", target: "Site_TLR2", tipo: "pred", paso: 3 }
+      ]
+    };
+
+    const colores = { "C": "#2563eb", "N": "#0d9488", "O": "#f59e0b", "S": "#8b5cf6", "Receptor": "#e11d48" };
+    const svg = d3.select("#visor-tlr2");
+    const gLinks = svg.append("g");
+    const gNodes = svg.append("g");
+
+    const sim = d3.forceSimulation()
+      .force("link", d3.forceLink().id(d => d.id).distance(110))
+      .force("charge", d3.forceManyBody().strength(-380))
+      .force("center", d3.forceCenter(340, 230));
+
+    function render(pasoMax) {
+      const nFilt = datosTLR2.nodes.filter(d => d.paso <= pasoMax);
+      const lFilt = datosTLR2.links.filter(d => d.paso <= pasoMax);
+
+      const link = gLinks.selectAll("line")
+        .data(lFilt, d => `${d.source.id || d.source}-${d.target.id || d.target}`)
+        .join("line")
+        .attr("class", d => d.tipo === "pred" ? "enlace-pred" : "enlace-real");
+
+      const node = gNodes.selectAll("g")
+        .data(nFilt, d => d.id)
+        .join(enter => {
+          const g = enter.append("g");
+          g.append("circle").attr("r", d => d.grupo === "Receptor" ? 24 : 17).attr("fill", d => colores[d.grupo]);
+          g.append("text").text(d => d.id).attr("dy", 4).attr("text-anchor", "middle").attr("fill", "white").style("font-size", "11px").style("font-weight", "bold");
+          return g;
+        });
+
+      node.call(d3.drag()
+        .on("start", (e, d) => { if (!e.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+        .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+        .on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; })
+      );
+
+      sim.nodes(nFilt);
+      sim.force("link").links(lFilt);
+      sim.alpha(1).restart();
+
+      sim.on("tick", () => {
+        link.attr("x1", d => d.source.x).attr("y1", d => d.source.y).attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+        node.attr("transform", d => `translate(${d.x},${d.y})`);
+      });
+    }
+
+    render(3);
+
+    document.getElementById("slider-paso").addEventListener("input", e => {
+      const val = +e.target.value;
+      const textos = {
+        1: "Fase 1: Esqueleto Base del Ligando",
+        2: "Fase 2: Grupos Funcionales Activos",
+        3: "Fase 3: Interacción Predicha TLR2"
+      };
+      document.getElementById("label-paso").innerText = textos[val];
+      render(val);
+    });
+  </script>
+</body>
+</html>

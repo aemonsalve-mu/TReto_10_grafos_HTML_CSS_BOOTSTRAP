@@ -1,0 +1,75 @@
+{
+  "metadatos": {
+    "modelo": "ProtoGraph-Predictor v1.0",
+    "toxicidad_predicha": "Baja (0.18)"
+  },
+  "nodes": [
+    {
+      "id": "C1",
+      "grupo": "Carbono",
+      "propiedad": 0.2,
+      "paso": 1
+    },
+    {
+      "id": "C2",
+      "grupo": "Carbono",
+      "propiedad": 0.4,
+      "paso": 1
+    },
+    {
+      "id": "N1",
+      "grupo": "Nitrogeno",
+      "propiedad": 0.8,
+      "paso": 1
+    },
+    {
+      "id": "O1",
+      "grupo": "Oxigeno",
+      "propiedad": 0.9,
+      "paso": 2
+    },
+    {
+      "id": "C3",
+      "grupo": "Carbono",
+      "propiedad": 0.5,
+      "paso": 2
+    }
+  ],
+  "links": [
+    {
+      "source": "C1",
+      "target": "C2",
+      "tipo": "real",
+      "paso": 1,
+      "probabilidad": 1.0
+    },
+    {
+      "source": "C2",
+      "target": "N1",
+      "tipo": "real",
+      "paso": 1,
+      "probabilidad": 1.0
+    },
+    {
+      "source": "N1",
+      "target": "O1",
+      "tipo": "real",
+      "paso": 2,
+      "probabilidad": 1.0
+    },
+    {
+      "source": "C2",
+      "target": "C3",
+      "tipo": "real",
+      "paso": 2,
+      "probabilidad": 1.0
+    },
+    {
+      "source": "C1",
+      "target": "N1",
+      "tipo": "prediccion",
+      "paso": 3,
+      "probabilidad": 0.46
+    }
+  ]
+}
